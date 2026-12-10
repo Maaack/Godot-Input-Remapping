@@ -22,6 +22,9 @@ signal remove_button_clicked(action_name : String, input_name : String)
 		action_name_map = value
 		if _value_changed:
 			_refresh_readable_action_names()
+## If true, the same physical input can be assigned to more than one input
+## action. Otherwise, an error message pops up if the player tries to do so.
+@export var allow_overlap: bool = false
 @export_group("Icons")
 ## Icon for the button that adds a new input to an action name.
 @export var add_button_texture : Texture2D
@@ -152,7 +155,7 @@ func _get_action_for_input_event(input_event : InputEvent) -> String:
 func add_action_event(input_readable_text : String, input_event : InputEvent):
 	if input_event != null:
 		var assigned_action := _get_action_for_input_event(input_event)
-		if not assigned_action.is_empty():
+		if not allow_overlap and not assigned_action.is_empty():
 			var readable_action_name = tr(_get_action_readable_name(assigned_action))
 			already_assigned.emit(readable_action_name, input_readable_text)
 		else:
