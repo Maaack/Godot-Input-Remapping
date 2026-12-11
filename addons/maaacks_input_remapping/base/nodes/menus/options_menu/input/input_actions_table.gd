@@ -35,6 +35,9 @@ const BUTTON_NAME_GROUP_STRING : String = "%s:%d"
 		action_name_map = value
 		if _value_changed:
 			_refresh_readable_action_names()
+## If true, the same physical input can be assigned to more than one input
+## action. Otherwise, an error message pops up if the player tries to do so.
+@export var allow_overlap: bool = false
 ## Optional minimum size to add to all edit buttons.
 @export var button_minimum_size : Vector2
 ## If true, buttons are disabled after the next available action group.
@@ -290,7 +293,7 @@ func _get_action_for_input_event(input_event : InputEvent) -> String:
 func add_action_event(input_readable_text : String, input_event : InputEvent) -> void:
 	if input_event != null:
 		var assigned_action := _get_action_for_input_event(input_event)
-		if not assigned_action.is_empty():
+		if not allow_overlap and not assigned_action.is_empty():
 			var readable_action_name = tr(_get_action_readable_name(assigned_action))
 			already_assigned.emit(readable_action_name, input_readable_text)
 		else:
